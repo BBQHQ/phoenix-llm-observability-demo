@@ -1,0 +1,50 @@
+# ===== SECURITY - NEVER COMMIT =====
+.env
+.env.local
+.env.production
+.env.*.local
+*.env
+
+# API keys and credentials
+credentials.json
+secrets.json
+*.pem
+*.key
+*.crt
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+*.egg
+.venv/
+venv/
+.eggs/
+
+# ===== IDE/Editor =====
+.idea/
+.vscode/
+*.swp
+*~
+*.sublime-*
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ===== Docker =====
+# Don't ignore docker-compose.yml - that's our main file
+
+# ===== Misc =====
+*.log
+*.bak
+*.tmp
+.cache/
+*.sqlite
+*.db

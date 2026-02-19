@@ -1,0 +1,66 @@
+services:
+  # Arize Phoenix - LLM Observability Platform
+  phoenix:
+    image: arizephoenix/phoenix:latest
+    ports:
+      - "6006:6006"
+    environment:
+      - PHOENIX_WORKING_DIR=/phoenix
+    volumes:
+      - phoenix_data:/phoenix
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6006/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Weather Agent - Tool Calling Example
+  weather-agent:
+    build: ./examples/weather_agent
+    ports:
+      - "8200:8000"
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OPENWEATHERMAP_API_KEY=${OPENWEATHERMAP_API_KEY}
+      - PHOENIX_HOST=http://phoenix:6006
+      - MEMBER_MODEL=${MEMBER_MODEL:-claude-sonnet-4-20250514}
+      - EVAL_MODEL=${EVAL_MODEL:-claude-sonnet-4-20250514}
+    depends_on:
+      - phoenix
+    restart: unless-stopped
+
+  # Chat Proxy - Claude + LM Studio with OpenWebUI
+  chat-proxy:
+    build: ./examples/chat_proxy
+    ports:
+      - "8180:8000"
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - PHOENIX_HOST=http://phoenix:6006
+      - LMSTUDIO_BASE_URL=${LMSTUDIO_BASE_URL:-http://host.docker.internal:1234/v1}
+      - EVAL_MODEL=${EVAL_MODEL:-claude-sonnet-4-20250514}
+    depends_on:
+      - phoenix
+    restart: unless-stopped
+
+  # Open WebUI - Chat Interface (Optional)
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    ports:
+      - "8177:8080"
+    environment:
+      - OPENAI_API_BASE_URLS=http://chat-proxy:8000/v1
+      - OPENAI_API_KEYS=sk-dummy
+      - ENABLE_OLLAMA_API=false
+    volumes:
+      - open-webui-data:/app/backend/data
+    depends_on:
+      - chat-proxy
+    restart: unless-stopped
+    profiles:
+      - with-ui
+
+volumes:
+  phoenix_data:
+  open-webui-data:
